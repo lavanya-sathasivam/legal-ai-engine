@@ -10,21 +10,27 @@ def process_sections(file_path,law_name):
     with open(file_path,"r",encoding="utf-8") as f:
         data=json.load(f)
     docs=[]
-    for section in data:
+    sections=data.get("sections",[])
+    for section in sections:
         sec_num=section.get("section_number","")
-        title=section.get("title","")
-        chapter=section.get("chapter","")
+        title=section.get("heading","")
+        chapter_info=section.get("chapter",{})
+        chapter=chapter_info.get("title","")
         clauses=section.get("clauses",[])
-        clause_text=""
+        text_content=""
         for clause in clauses:
-            clause_text+=clause.get("text","")+" "
-        clause_text=clean_text(clause_text)
+            text_content+=clause.get("text","")+" "
+            children=clause.get("children",[])
+            for child in children:
+                text_content+=child.get("text","")+" "
+
+        text_content=clean_text(text_content)
         doc={
             "LAW": law_name,
             "SECTION": sec_num,
             "TITLE": title,
             "CHAPTER": chapter,
-            "TEXT": clause_text
+            "TEXT": text_content
         }
         docs.append(doc)
     return docs
